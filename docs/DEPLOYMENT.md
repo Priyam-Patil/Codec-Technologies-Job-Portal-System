@@ -1,4 +1,6 @@
-# Deployment readiness — no deployment performed
+# Deployment readiness
+
+> **Current status — 5 December 2026:** matching previews were deployed to the two existing Vercel projects and verified with27 real read-only browser cases and11 API compatibility checks. Production remains unchanged; authenticated hosted tests are blocked until staging isolation is verified. Follow [STAGING_AND_PRODUCTION_PLAN.md](STAGING_AND_PRODUCTION_PLAN.md) for the current staging setup, release gates and rollback instructions, and [PREVIEW_VERIFICATION_2026-12-05.md](PREVIEW_VERIFICATION_2026-12-05.md) for exact evidence and preview URLs. The remainder of this document is historical and its old counts/blockers are not the current status.
 
 > Current evidence is in [FINAL_E2E_AUDIT.md](FINAL_E2E_AUDIT.md) and [REMAINING_BLOCKERS.md](REMAINING_BLOCKERS.md). The original phase evidence below is historical. A persistent local development mode now runs on 5175/5000 without changing environment files; it does not certify remote database or Vercel readiness.
 

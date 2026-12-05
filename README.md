@@ -15,6 +15,8 @@
 
 ## Preview verification — 5 December 2026
 
+For the six mandatory feature areas, isolated staging configuration, optional-service impact, production release gates and rollback procedure, see the [staging and production plan](docs/STAGING_AND_PRODUCTION_PLAN.md). Hosted authenticated verification remains blocked until the Preview database is independently confirmed isolated. Historical screenshots and local test evidence do not certify hosted authenticated workflows.
+
 The corrected public preview loaded35 real jobs and passed11/11 API compatibility checks and27 final read-only browser cases across desktop/tablet/mobile. Full hosted authenticated workflows remain blocked on isolated staging configuration; production promotion is not approved. See [the dated preview verification report](docs/PREVIEW_VERIFICATION_2026-12-05.md) for exact build/commit URLs, the initial Chrome launch retry, mandatory-feature boundaries and remaining actions.
 
 ## Release status — 4 December 2026
