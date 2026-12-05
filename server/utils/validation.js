@@ -1,4 +1,4 @@
-import sanitizeHtml from 'sanitize-html';
+import sanitizeHtml from '../dist/sanitize-html.cjs';
 
 export const text = (value, max = 200) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 export const objectId = value => typeof value === 'string' && /^[a-f\d]{24}$/i.test(value);
