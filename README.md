@@ -13,6 +13,10 @@
 
 ---
 
+## Preview verification — 5 December 2026
+
+The corrected public preview loaded35 real jobs and passed11/11 API compatibility checks and27 final read-only browser cases across desktop/tablet/mobile. Full hosted authenticated workflows remain blocked on isolated staging configuration; production promotion is not approved. See [the dated preview verification report](docs/PREVIEW_VERIFICATION_2026-12-05.md) for exact build/commit URLs, the initial Chrome launch retry, mandatory-feature boundaries and remaining actions.
+
 ## Release status — 4 December 2026
 
 See the [admin release and preview verification report](docs/ADMIN_PREVIEW_RELEASE_2026-12-04.md) for current execution and remaining gates.
