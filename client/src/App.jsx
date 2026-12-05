@@ -12,6 +12,7 @@ const ManageJobs = lazy(() => import('./pages/ManageJobs'));
 const ViewApplications = lazy(() => import('./pages/ViewApplications'));
 const CandidateHub = lazy(() => import('./pages/CandidateHub'));
 const Analytics = lazy(() => import('./pages/Analytics'));
+const Admin = lazy(() => import('./pages/Admin'));
 const EditJob = lazy(() => import('./pages/EditJob'));
 import { SignedIn, SignedOut, SignInButton } from '@clerk/clerk-react';
 import "quill/dist/quill.snow.css";
@@ -30,7 +31,7 @@ function CandidateLoginPage() {
   let next = '/';
   try {
     const requested = new URL(new URLSearchParams(location.search).get('next') || '/', window.location.origin);
-    if (requested.origin === window.location.origin && ['/career', '/applications'].includes(requested.pathname)) next = requested.pathname + requested.search + requested.hash;
+    if (requested.origin === window.location.origin && ['/career', '/applications', '/admin'].includes(requested.pathname)) next = requested.pathname + requested.search + requested.hash;
   } catch { /* Invalid return locations use the public homepage. */ }
   return <><SignedIn><Navigate to={next} replace /></SignedIn><SignedOut><div className="panel m-8"><p>{next.startsWith('/applications') ? 'Sign in to view your applications and upload a resume.' : 'Sign in to open your career hub.'}</p><SignInButton mode="modal" forceRedirectUrl={next}><button className="primary-button mt-4">Sign in</button></SignInButton><a href="/" className="secondary-button ml-3">Browse jobs</a></div></SignedOut></>;
 }
@@ -48,6 +49,7 @@ const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="/apply-job/:id" element={<ApplyJob />} />
         <Route path="/applications" element={<CandidateProtectedRoute><Applications /></CandidateProtectedRoute>} />
+        <Route path="/admin" element={<CandidateProtectedRoute><Admin /></CandidateProtectedRoute>} />
         <Route path="/career" element={<CandidateProtectedRoute><CandidateHub /></CandidateProtectedRoute>} />
         <Route path="/candidate-login" element={<CandidateLoginPage />} />
 

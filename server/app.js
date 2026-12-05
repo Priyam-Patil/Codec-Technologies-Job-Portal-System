@@ -8,9 +8,11 @@ import clerkWebhooks from './controllers/webhooks.js';
 import companyRoutes from './routes/companyRoutes.js';
 import jobRoutes from './routes/jobRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import { createAdminGuard } from './middleware/admin.js';
 import { rateLimit, securityHeaders, errorHandler } from './middleware/security.js';
 
-export function createApp({ identityMiddleware = clerkMiddleware(), runtimeMode, connectDatabase } = {}) {
+export function createApp({ identityMiddleware = clerkMiddleware(), runtimeMode, connectDatabase, adminIdentityLookup } = {}) {
   const app = express();
   app.disable('x-powered-by');
   if (runtimeMode?.startsWith('local-')) app.use((req, res, next) => { res.set('X-InsiderJobs-Mode', runtimeMode); next(); });
@@ -46,6 +48,7 @@ export function createApp({ identityMiddleware = clerkMiddleware(), runtimeMode,
   app.use('/api/company', companyRoutes);
   app.use('/api/jobs', jobRoutes);
   app.use('/api/users', userRoutes);
+  app.use('/api/admin', ...createAdminGuard(adminIdentityLookup), adminRoutes);
   app.use((req, res) => res.status(404).json({ success: false, message: 'Route not found' }));
   if (process.env.SENTRY_DSN) Sentry.setupExpressErrorHandler(app);
   app.use(errorHandler);

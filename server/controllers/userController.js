@@ -22,7 +22,7 @@ export const applyForJob = async (req, res) => {
   if (!objectId(jobId)) fail(400, 'Invalid job ID');
   const user = await candidate(req);
   if (!user.resume) fail(400, 'Upload a resume before applying');
-  const job = await Job.findOne({ _id: jobId, visible: true });
+  const job = await Job.findOne({ _id: jobId, visible: true, moderationStatus: { $ne: 'Blocked' } });
   if (!job) fail(404, 'Job is unavailable');
   if (await JobApplication.exists({ userId: req.userId, jobId })) fail(409, 'Already applied');
   try {
@@ -80,14 +80,14 @@ export const updateProfile = async (req, res) => {
   res.json({ success: true, user: result, message: 'Profile updated. Name and email are managed in your Clerk account.' });
 };
 export const getSavedJobs = async (req, res) => {
-  const user = await (await candidate(req)).populate({ path: 'savedJobs', match: { visible: true }, populate: { path: 'companyId', select: 'name image' } });
+  const user = await (await candidate(req)).populate({ path: 'savedJobs', match: { visible: true, moderationStatus: { $ne: 'Blocked' } }, populate: { path: 'companyId', select: 'name image' } });
   res.json({ success: true, jobs: user.savedJobs.filter(job => job && job.companyId) });
 };
 export const saveJob = async (req, res) => {
   const { id } = req.params;
   if (!objectId(id)) fail(400, 'Invalid job ID');
   await candidate(req);
-  if (!await Job.exists({ _id: id, visible: true })) fail(404, 'Job unavailable');
+  if (!await Job.exists({ _id: id, visible: true, moderationStatus: { $ne: 'Blocked' } })) fail(404, 'Job unavailable');
   await User.updateOne({ _id: req.userId }, { $addToSet: { savedJobs: id } });
   res.json({ success: true, message: 'Job saved' });
 };
@@ -101,13 +101,13 @@ export const recommendations = async (req, res) => {
   const user = await candidate(req);
   const skills = [...new Set([...(user.resumeAnalysis?.skills || []), ...extractSkills(user.skills.join(' '))])];
   const applications = await JobApplication.find({ userId: req.userId }).select('jobId');
-  const jobs = await Job.find({ visible: true, _id: { $nin: applications.map(item => item.jobId) } }).populate('companyId', 'name image');
+  const jobs = await Job.find({ visible: true, moderationStatus: { $ne: 'Blocked' }, _id: { $nin: applications.map(item => item.jobId) } }).populate('companyId', 'name image');
   const ranked = jobs.filter(job => job.companyId).map(job => ({ job, ...matchJob(skills, job) }))
     .sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || b.job.date - a.job.date);
   let comparison = null;
   if (req.query.jobId) {
     if (!objectId(req.query.jobId)) fail(400, 'Invalid job ID');
-    const job = await Job.findOne({ _id: req.query.jobId, visible: true });
+    const job = await Job.findOne({ _id: req.query.jobId, visible: true, moderationStatus: { $ne: 'Blocked' } });
     if (!job) fail(404, 'Job unavailable');
     comparison = { title: job.title, ...matchJob(skills, job) };
   }

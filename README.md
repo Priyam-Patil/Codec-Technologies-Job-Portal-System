@@ -7,11 +7,23 @@
 
 🌐 **Live Website:** https://insiderjobs-codec-technologies.vercel.app/
 
-⚡ **Backend API:** https://codec-technologies-job-portal-system.onrender.com/health
+⚡ **Backend API:** https://job-portal-working-server.vercel.app/api/jobs
 
 💻 **GitHub Repository:** https://github.com/Priyam-Patil/Codec-Technologies-Job-Portal-System
 
 ---
+
+## Release status — 4 December 2026
+
+See the [admin release and preview verification report](docs/ADMIN_PREVIEW_RELEASE_2026-12-04.md) for current execution and remaining gates.
+
+The production frontend still times out against its old compiled API target. This is not a production-completion claim. The [current audit](docs/CURRENT_STATUS_2026-12-04.md) records the deployed versions and failures; the [full project guide](docs/PROJECT_GUIDE.md) documents implemented candidate/recruiter features, architecture, scoring, APIs and testing.
+
+This release adds a server-authorized **administrator dashboard at `/admin`**, platform counts, paginated job moderation, candidate content reports and report review. Blocked jobs are excluded from public discovery, recommendations, saved jobs and new applications. Recruiter edits cannot remove an admin block. Existing records without moderation fields retain their behavior. Only the platform owner may assign `privateMetadata.role = "admin"` through Clerk's trusted dashboard/backend; no role is auto-granted. See [admin setup and security](docs/ADMIN_AND_INTEGRATION_SETUP.md).
+
+New API routes: `GET /api/admin/statistics`, `GET /api/admin/jobs`, `PUT /api/admin/jobs/:id/moderation`, `GET /api/admin/reports`, `PUT /api/admin/reports/:id`, and authenticated `POST /api/jobs/:id/report`. Admin routes require a verified Clerk session plus a fresh server-side private-role check.
+
+The root README preserves the newer remote presentation/history; the local technical README is preserved as `docs/PROJECT_GUIDE.md`. Historical deployment statements below describe prior work and do not establish current hosted readiness. No environment file is changed by the release.
 
 ## 📌 Project Overview
 
@@ -21,7 +33,7 @@ The application provides an interactive environment where candidates can discove
 
 Built using the **MERN Stack (MongoDB, Express.js, React.js, Node.js)**, the project demonstrates full-stack application development, RESTful API integration, authentication, database management, and cloud deployment.
 
-The platform is deployed using **Vercel**, **Render**, and **MongoDB Atlas**.
+The frontend is hosted on **Vercel**. The matching backend preview and MongoDB connectivity require the release checks below; the previous Render configuration is historical.
 
 ### 🎯 Project Objectives
 
@@ -112,7 +124,7 @@ The platform is deployed using **Vercel**, **Render**, and **MongoDB Atlas**.
 | Platform | Purpose |
 |----------|---------|
 | Vercel | Frontend hosting |
-| Render | Backend hosting |
+| Vercel | Matching backend preview hosting |
 | MongoDB Atlas | Database hosting |
 | GitHub | Source code management |
 
@@ -155,7 +167,7 @@ InsiderJobs follows a client-server architecture.
                          v
               Node.js + Express.js
                  Backend Server
-                    (Render)
+                    (Vercel preview)
                          |
                          v
                      Mongoose
@@ -307,9 +319,9 @@ The application uses separate hosting services for the frontend, backend, and da
 
 | Component | Hosting Platform | Status |
 |-----------|------------------|--------|
-| Frontend | Vercel | Deployed |
-| Backend | Render | Deployed |
-| Database | MongoDB Atlas | Connected |
+| Frontend | Vercel | Reachable; production API timeout reproduced |
+| Backend | Vercel | Matching preview verification required |
+| Database | MongoDB Atlas | Public jobs read verified; staging persistence pending |
 | Authentication | Clerk | Integrated |
 | Media Storage | Cloudinary | Integrated |
 
@@ -323,21 +335,19 @@ https://insiderjobs-codec-technologies.vercel.app/
 
 ### ⚡ Backend
 
-**Platform:** Render
+**Platform:** Vercel (existing backend project)
 
-**API Health Endpoint:**
+**Public Jobs Endpoint:**
 
-https://codec-technologies-job-portal-system.onrender.com/health
+https://job-portal-working-server.vercel.app/api/jobs
 
 ### 🗄️ Database
 
 **Platform:** MongoDB Atlas
 
-**Database Name:** `insiderjobs_codec`
+Connection settings stay server-side; use a separately authorized staging database for mutation tests.
 
-**Cluster:** `InsiderJobsCluster`
-
-> The Render free instance may experience a cold-start delay after periods of inactivity.
+> A frontend build embeds its API URL. Rebuild with the matching backend preview URL; extending the timeout does not repair a wrong API target.
 
 ---
 
@@ -349,9 +359,11 @@ The backend provides a health-check endpoint.
 
 **Endpoint:** `/health`
 
-**Live URL:**
+**Expected current-version URL:**
 
-https://codec-technologies-job-portal-system.onrender.com/health
+https://job-portal-working-server.vercel.app/health
+
+The old production backend currently returns404 here; the matching preview must pass the read-only compatibility gate before promotion. The following is the expected schema, not a claim about the old live build.
 
 ### Example Successful Response
 
@@ -363,7 +375,7 @@ https://codec-technologies-job-portal-system.onrender.com/health
 }
 ```
 
-This confirms that the backend is operational and the database connection is available.
+A real HTTP200 response with this schema establishes basic database connectivity; it does not establish authenticated workflow correctness.
 
 ---
 
@@ -420,7 +432,7 @@ Testing focuses on validating frontend functionality, backend integration, datab
 | Responsive Design | Layout adapts to devices |
 | Deployment | Production services remain accessible |
 
-### ✅ Confirmed Deployment Checks
+### Historical Deployment Checks (not current verification)
 
 - Frontend deployed on Vercel.
 - Backend deployed successfully on Render.
@@ -498,17 +510,17 @@ Through this project, I gained practical experience in:
 
 ## 🚀 Future Enhancements
 
-Potential future improvements include:
+The original roadmap listed several features that are now implemented locally (PDF parsing, skill matching, analytics, interviews and browser tests). Current remaining improvements include:
 
-- 🤖 AI-powered job recommendations.
-- 📄 Automated resume parsing.
-- 🎯 Skill-based job matching.
-- 📊 Advanced recruiter analytics.
-- 📅 Interview scheduling.
+
+
+
+
+
 - 🔔 Real-time notifications.
 - 📈 Application tracking improvements.
 - 🌍 Advanced location-based job discovery.
-- 🧪 Automated end-to-end testing.
+
 - ⚡ Performance and scalability optimization.
 
 ---

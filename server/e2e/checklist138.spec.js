@@ -1,3 +1,4 @@
+import { auditApi, auditUi } from './test-origins.js';
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
@@ -6,7 +7,7 @@ import mongoose from 'mongoose';
 import { signInCandidate, signedRequest } from './browser-helpers.js';
 
 test.describe.configure({ mode: 'serial' });
-const api = 'http://127.0.0.1:5102';
+const api = auditApi;
 let session, account, contexts, candidate, employer, other, db, companyId, jobId, applicationId;
 const title = 'Demo Full Stack Developer 138 ' + Date.now();
 const category = 'Checklist QA';
@@ -39,7 +40,7 @@ test.beforeAll(async ({ browser }) => {
   if (!session.mongoUri.startsWith('mongodb://127.0.0.1:') || !session.mongoUri.endsWith('/insiderjobs_demo')) throw new Error('Only the isolated checklist database is allowed');
   account = session.users.find(u => u.viewport === 'desktop');
   db = await mongoose.createConnection(session.mongoUri, { autoIndex: false, autoCreate: false }).asPromise();
-  contexts = await Promise.all([0, 1, 2].map(() => browser.newContext({ baseURL: 'http://127.0.0.1:5176', viewport: { width: 1440, height: 1000 }, timezoneId: 'Asia/Kolkata' })));
+  contexts = await Promise.all([0, 1, 2].map(() => browser.newContext({ baseURL: auditUi, viewport: { width: 1440, height: 1000 }, timezoneId: 'Asia/Kolkata' })));
   [candidate, employer, other] = await Promise.all(contexts.map(context => context.newPage()));
   for (const page of [candidate, employer, other]) {
     page.on('pageerror', error => errors.push(error.message));
@@ -49,7 +50,7 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => { await db?.close(); for (const context of contexts || []) await context.close(); });
 
 test('[138:15.1] candidate redirect preserves the private deep link and rejects an external return URL', async ({ browser }) => {
-  const guest = await browser.newPage({ baseURL: 'http://127.0.0.1:5176' });
+  const guest = await browser.newPage({ baseURL: auditUi });
   try {
     await guest.goto('/applications');
     await expect(guest).toHaveURL(/\/candidate-login\?next=/);
@@ -63,7 +64,7 @@ test('[138:15.1] candidate redirect preserves the private deep link and rejects 
   await expect(candidate).toHaveURL(/\/career\?tab=analysis$/);
   await expect(candidate.getByRole('heading', { name: 'Resume analysis', exact: true })).toBeVisible();
   await candidate.goto('/candidate-login?next=https%3A%2F%2Foutside.example%2F');
-  await expect(candidate).toHaveURL('http://127.0.0.1:5176/');
+  await expect(candidate).toHaveURL(auditUi + '/');
 });
 
 test('[138:10.3] unsupported and oversized company logos are rejected before a real recruiter is registered', async () => {
@@ -291,7 +292,7 @@ test('[138:13.6,13.8,13.9,14.2,14.4,14.7] change interview time, verify timezone
 
 test('[138:17.1,17.2,17.3] finish both ordered cross-account demonstrations and sign out', async () => {
   await employer.getByRole('button', { name: 'Logout', exact: true }).click();
-  await employer.goto('/dashboard/analytics'); await expect(employer).toHaveURL('http://127.0.0.1:5176/');
+  await employer.goto('/dashboard/analytics'); await expect(employer).toHaveURL(auditUi + '/');
   await candidate.getByRole('button', { name: /Open user menu/i }).click();
   await candidate.getByText('Sign out', { exact: true }).click();
   await expect(candidate.getByRole('button', { name: 'Login', exact: true })).toBeVisible();

@@ -1,5 +1,6 @@
-import { createContext, useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axios from '../lib/api';
+import { createJobsLoader } from '../lib/jobs';
 import { toast } from 'react-toastify';
 import { useAuth, useUser } from '@clerk/clerk-react';
 
@@ -38,15 +39,18 @@ const AppContextState = ({ children }) => {
     if (!data.success) throw new Error(data.message);
     return data;
   }, [backendUrl, getToken]);
+  const loadJobs = useMemo(() => createJobsLoader(axios, backendUrl + '/api/jobs'), [backendUrl]);
+  const jobsRequest = useRef(0);
   const fetchJobs = useCallback(async () => {
+    const request = ++jobsRequest.current;
+    setJobsLoading(true);
+    setJobsError('');
     try {
-      const { data } = await axios.get(backendUrl + '/api/jobs');
-      if (!data.success) throw new Error(data.message);
-      setJobs(data.jobs);
-      setJobsError('');
-    } catch (error) { setJobsError(error.response?.data?.message || error.message); }
-    finally { setJobsLoading(false); }
-  }, [backendUrl]);
+      const result = await loadJobs();
+      if (request === jobsRequest.current) setJobs(result);
+    } catch (error) { if (request === jobsRequest.current) setJobsError(error.response?.data?.message || error.message); }
+    finally { if (request === jobsRequest.current) setJobsLoading(false); }
+  }, [loadJobs]);
   const logoutCompany = useCallback(() => {
     localStorage.removeItem('companyToken'); setCompanyToken(null); setCompanyData(null);
   }, []);

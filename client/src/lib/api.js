@@ -13,6 +13,7 @@ export function validateBackendUrl(value, pageProtocol) {
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
     throw configurationError('The API URL must be an HTTP or HTTPS service URL without credentials, query parameters or fragments.');
   }
+  if (pageProtocol === 'https:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw configurationError('The deployed frontend cannot use a loopback API URL. Configure VITE_BACKEND_URL to the public HTTPS backend and rebuild the frontend.');
   if (pageProtocol === 'https:' && url.protocol !== 'https:') throw configurationError('This HTTPS page requires an HTTPS API URL. Configure VITE_BACKEND_URL manually and restart the frontend.');
   return url;
 }
@@ -21,6 +22,7 @@ export function describeApiError(error, online = true) {
   if (error.code === 'ERR_CANCELED' || error.code === 'ERR_API_CONFIGURATION') return error.message;
   if (error.response) {
     if (typeof error.response.data?.message === 'string') return error.response.data.message;
+    if (error.response.status === 404 && typeof error.response.data === 'string') return 'This API endpoint is unavailable on the configured backend. Check the backend URL and deploy the matching server version.';
     const messages = { 401: 'Sign in again to continue.', 403: 'You do not have permission for this action.',
       404: 'The requested resource was not found.', 409: 'This action conflicts with an existing record.',
       413: 'The selected file is too large.', 422: 'Check the submitted information and try again.',
@@ -44,7 +46,14 @@ export function createApiClient({ baseUrl, pageProtocol, isOnline = () => true }
     if (typeof FormData !== 'undefined' && config.data instanceof FormData && config.timeout === 15000) config.timeout = 60000;
     return config;
   });
-  client.interceptors.response.use(response => response, error => {
+  client.interceptors.response.use(response => {
+    // API pages can accidentally resolve to a frontend SPA or an outdated server's HTML.
+    const expectsJson = !response.config.responseType || response.config.responseType === 'json';
+    if (expectsJson && (response.data === null || typeof response.data !== 'object')) {
+      throw Object.assign(new Error('The configured API returned a non-JSON response. Check the backend URL and deploy the matching server version.'), { code: 'ERR_API_RESPONSE' });
+    }
+    return response;
+  }, error => {
     error.message = describeApiError(error, isOnline());
     // Never log request headers, credentials, payloads, tokens or signed URLs.
     return Promise.reject(error);

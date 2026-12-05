@@ -48,6 +48,7 @@ const Navbar = () => {
           </div>
         ) : user ? (
           <div className="flex flex-wrap items-center gap-3 text-sm sm:text-base">
+            <Link to="/admin" className="text-gray-700">Admin</Link>
             <Link to="/career" className="font-medium text-blue-700">Career hub</Link>
             <Link
               to="/applications"

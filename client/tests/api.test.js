@@ -9,6 +9,7 @@ test('API configuration rejects missing, unsafe and mixed-content targets before
     await assert.rejects(client.get('/api/jobs'), error => error.code === 'ERR_API_CONFIGURATION' && !error.message.includes('private'));
   }
   assert.throws(() => validateBackendUrl('http://example.test', 'https:'), /HTTPS API/);
+  for (const host of ['localhost', '127.0.0.1', '[::1]']) assert.throws(() => validateBackendUrl('https://' + host, 'https:'), /loopback API/);
   assert.equal(normalizeBackendUrl(' http://127.0.0.1:5000/// '), 'http://127.0.0.1:5000');
 });
 
@@ -40,4 +41,18 @@ test('actual refused connections and offline failures have actionable messages',
   await assert.rejects(client.get(origin + '/api/jobs'), error => !error.response && error.message.startsWith('Cannot reach the API.'));
   const offline = createApiClient({ baseUrl: origin, isOnline: () => false });
   await assert.rejects(offline.get(origin + '/api/jobs'), /appear to be offline/);
+});
+
+
+test('real HTML200 and legacy HTML404 are diagnosed as API deployment mismatches', async () => {
+  const server = http.createServer((req, res) => {
+    res.writeHead(req.url === '/missing' ? 404 : 200, { 'Content-Type': 'text/html' });
+    res.end('<!doctype html><html><body>Frontend or old backend</body></html>');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const client = createApiClient({ baseUrl: `http://127.0.0.1:${server.address().port}` });
+  try {
+    await assert.rejects(client.get('/api/jobs'), error => error.code === 'ERR_API_RESPONSE' && /non-JSON/.test(error.message));
+    await assert.rejects(client.get('/missing'), error => error.response.status === 404 && /matching server version/.test(error.message));
+  } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 });

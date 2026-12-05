@@ -152,6 +152,7 @@ const ManageJobs = () => {
 
                     <td className="py-4 px-5 border-b font-medium text-gray-800">
                       {job.title}
+                      {job.moderationStatus === 'Blocked' && <p className="text-sm text-red-700 mt-2">Blocked by platform moderation. Contact the administrator for review.</p>}
                       <button className="block text-sm text-blue-700 mt-2" onClick={() => navigate('/dashboard/edit-job/' + job._id)}>Edit job</button>
                     </td>
 

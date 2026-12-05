@@ -1,3 +1,4 @@
+import { auditApi } from './test-origins.js';
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -5,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { signInCandidate, signedRequest } from './browser-helpers.js';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const audit = process.env.JOB_PORTAL_AUDIT === '1';
-const api = audit ? 'http://127.0.0.1:5102' : 'http://127.0.0.1:5101';
+const api = audit ? auditApi : 'http://127.0.0.1:5101';
 
 test('all public and guarded routes, stale recruiter session and missing job recovery', async ({ page }) => {
   await page.goto('/applications');

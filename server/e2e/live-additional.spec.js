@@ -1,3 +1,4 @@
+import { auditApi } from './test-origins.js';
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
 import mongoose from 'mongoose';
@@ -15,7 +16,7 @@ test('candidate privacy and complete application/interview lifecycle persist thr
   const person = await personContext.newPage(), employer = await employerContext.newPage();
   const errors = [];
   for (const page of [person, employer]) page.on('pageerror', error => errors.push(error.message));
-  const api = 'http://127.0.0.1:5102';
+  const api = auditApi;
   const db = await mongoose.createConnection(session.mongoUri, { autoIndex: false, autoCreate: false }).asPromise();
   try {
     await person.goto('/'); await signInCandidate(person, account);

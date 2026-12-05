@@ -1,0 +1,71 @@
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs/promises';
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+import { createClerkClient } from '@clerk/express';
+import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
+import { signInCandidate, signedRequest } from './browser-helpers.js';
+import { auditApi } from './test-origins.js';
+
+test.skip(process.env.JOB_PORTAL_LIVE_ONLY !== '1', 'Use the explicit real-service admin audit configuration');
+
+test('real Clerk admin moderation, reporting, persistence, privacy and role revocation', async ({ browser }, info) => {
+  test.setTimeout(180000);
+  const session = JSON.parse(await fs.readFile(new URL('../../.qa/audit-session.json', import.meta.url)));
+  if (!session.mongoUri.startsWith('mongodb://127.0.0.1:') || !session.mongoUri.endsWith('/insiderjobs_demo')) throw Error('Isolated local database required');
+  const variables = dotenv.parse(await fs.readFile(new URL('../.env', import.meta.url)));
+  if (!variables.CLERK_SECRET_KEY?.startsWith('sk_test_')) throw Error('Development Clerk required');
+  const clerk = createClerkClient({ secretKey: variables.CLERK_SECRET_KEY });
+  const account = session.users[0], reporter = session.users[1];
+  const identity = await clerk.users.getUser(account.id);
+  if (!identity.emailAddresses.some(item => item.emailAddress === account.email && item.emailAddress.includes('+clerk_test'))) throw Error('Run-specific Clerk test identity required');
+  const original = identity.privateMetadata.role;
+  const db = await mongoose.createConnection(session.mongoUri, { autoIndex: false, autoCreate: false }).asPromise();
+  const context = await browser.newContext(info.project.use), candidateContext = await browser.newContext(info.project.use);
+  const page = await context.newPage(), candidate = await candidateContext.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message)); candidate.on('pageerror', error => errors.push(error.message));
+  const api = auditApi, title = 'Admin audit ' + randomUUID();
+  const owner = await db.db.collection('companies').findOne({ email: session.recruiter.email });
+  const fixture = await db.db.collection('jobs').insertOne({ title, description: '<p>React Node.js MongoDB</p>', location: 'Remote', category: 'Programming', level: 'Junior', salary: 50000, date: Date.now(), visible: true, companyId: owner._id });
+  try {
+    await clerk.users.updateUserMetadata(account.id, { privateMetadata: { role: 'admin' } });
+    await candidate.goto('/'); await signInCandidate(candidate, reporter);
+    const denied = await signedRequest(candidate, api, '/api/admin/statistics'); expect(denied.status).toBe(403);
+    await candidate.goto('/apply-job/' + fixture.insertedId);
+    await candidate.getByLabel('Report a suspicious listing').fill('Review this isolated test listing');
+    await candidate.getByRole('button', { name: 'Report job', exact: true }).click();
+    await expect(candidate.getByRole('status').filter({ hasText: 'Report received' })).toBeVisible();
+    const report = await db.db.collection('jobreports').findOne({ jobId: fixture.insertedId }); expect(report.reason).toBe('Review this isolated test listing');
+    await page.goto('/'); await signInCandidate(page, account); await page.getByRole('link', {name:'Admin', exact:true}).click();
+    await expect(page.getByRole('heading', {name:'Platform administration'})).toBeVisible();
+    const row = page.getByRole('article').filter({has:page.getByRole('heading',{name:title,exact:true})});
+    await expect(row).toBeVisible();
+    await row.getByLabel('Moderation reason').fill('Temporarily blocked for audit');
+    await row.getByRole('button',{name:'Save decision'}).click();
+    await expect(row.getByText(/Moderation: Blocked/)).toBeVisible();
+    expect((await db.db.collection('jobs').findOne({_id:fixture.insertedId})).moderationStatus).toBe('Blocked');
+    expect((await candidate.request.get(api+'/api/jobs/'+fixture.insertedId)).status()).toBe(404);
+    await page.reload(); await expect(row.getByText(/Moderation: Blocked/)).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+    await page.getByRole('button',{name:'Content reports',exact:true}).click();
+    const reportRow = page.getByRole('article').filter({has:page.getByRole('heading',{name:title,exact:true})});
+    await reportRow.getByLabel('Review resolution').fill('Reviewed and blocked isolated fixture');
+    await reportRow.getByRole('button',{name:'Save decision'}).click();
+    await expect(reportRow.getByText('Status: Resolved',{exact:true})).toBeVisible();
+    expect((await db.db.collection('jobreports').findOne({_id:report._id})).status).toBe('Resolved');
+    await page.getByRole('button',{name:'Job moderation',exact:true}).click();
+    await row.getByLabel('Decision',{exact:true}).selectOption('Approved');
+    await row.getByLabel('Moderation reason').fill('Audit complete, restore fixture');
+    await row.getByRole('button',{name:'Save decision'}).click(); await expect(row.getByText(/Moderation: Approved/)).toBeVisible();
+    expect((await candidate.request.get(api+'/api/jobs/'+fixture.insertedId)).status()).toBe(200);
+    await page.screenshot({path:fileURLToPath(new URL(`../../.qa/admin-${info.project.name}.png`, import.meta.url)),fullPage:true});
+    await clerk.users.updateUserMetadata(account.id,{privateMetadata:{role:null}});
+    await page.getByRole('button',{name:'Refresh',exact:true}).click(); await expect(page.getByRole('alert')).toContainText('Administrator access required');
+    expect(errors).toEqual([]);
+  } finally {
+    await clerk.users.updateUserMetadata(account.id,{privateMetadata:{role:original ?? null}});
+    await db.close(); await context.close(); await candidateContext.close();
+  }
+});

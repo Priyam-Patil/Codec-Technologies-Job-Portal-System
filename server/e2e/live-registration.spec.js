@@ -1,3 +1,4 @@
+import { auditApi } from './test-origins.js';
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
@@ -22,7 +23,7 @@ test('candidate registers through real Clerk UI, verifies email, persists profil
   const password = randomBytes(24).toString('base64url') + '!Aa7';
   const errors = [], networkFailures = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('requestfailed', request => { if (request.url().startsWith('http://127.0.0.1:5102/') && !request.failure()?.errorText?.includes('ERR_ABORTED')) networkFailures.push(new URL(request.url()).pathname); });
+  page.on('requestfailed', request => { if (request.url().startsWith(auditApi + '/') && !request.failure()?.errorText?.includes('ERR_ABORTED')) networkFailures.push(new URL(request.url()).pathname); });
   await setupClerkTestingToken({ page });
   try {
     await page.goto('/');
@@ -43,14 +44,14 @@ test('candidate registers through real Clerk UI, verifies email, persists profil
       await page.locator('input[autocomplete="one-time-code"], input[data-index="0"], input[inputmode="numeric"]').first().pressSequentially('424242');
     }
     await expect(page.getByRole('link', { name: 'Career hub', exact: true })).toBeVisible({ timeout: 30000 });
-    const profile = await signedRequest(page, 'http://127.0.0.1:5102', '/api/users/user');
+    const profile = await signedRequest(page, auditApi, '/api/users/user');
     expect(profile.status).toBe(200); expect(profile.data.user.email).toBe(email);
     const db = await mongoose.createConnection(session.mongoUri, { autoIndex: false, autoCreate: false }).asPromise();
     try { const record = await db.db.collection('users').findOne({ _id: profile.data.user._id, email }); expect(record?.name).toBe(`Browser Signup ${info.project.name}`); }
     finally { await db.close(); }
     await page.reload();
     await expect(page.getByRole('link', { name: 'Career hub', exact: true })).toBeVisible();
-    expect((await signedRequest(page, 'http://127.0.0.1:5102', '/api/users/user')).status).toBe(200);
+    expect((await signedRequest(page, auditApi, '/api/users/user')).status).toBe(200);
     await page.getByRole('button', { name: /Open user menu/i }).click();
     await page.getByText('Sign out', { exact: true }).click();
     await expect(page.getByRole('button', { name: 'Login', exact: true })).toBeVisible();

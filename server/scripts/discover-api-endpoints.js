@@ -10,8 +10,10 @@ export async function discoverApiEndpoints() {
   };
   scan(app, 'app', '', 'server/app.js');
   const imports = new Map([...app.matchAll(/import\s+(\w+)\s+from\s+['"]\.\/routes\/([^'"]+)['"]/g)].map(match => [match[1], match[2]]));
-  for (const mount of app.matchAll(/app\.use\(['"]([^'"]+)['"],\s*(\w+)\)/g)) {
-    const file = imports.get(mount[2]);
+  // Routers may have authentication middleware before their final argument.
+  for (const mount of app.matchAll(/app\.use\(['"]([^'"]+)['"],([^\n;]+)\);/g)) {
+    const routerName = mount[2].trim().match(/(?:^|,)\s*(\w+)\s*$/)?.[1];
+    const file = imports.get(routerName);
     if (file) scan(await readFile(new URL('../routes/' + file, import.meta.url), 'utf8'), 'router', mount[1], 'server/routes/' + file);
   }
   return entries.sort((a, b) => (a.path + a.method).localeCompare(b.path + b.method));

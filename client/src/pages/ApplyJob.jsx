@@ -20,6 +20,9 @@ const ApplyJob = () => {
   const [loadError, setLoadError] = useState('');
   const [applying, setApplying] = useState(false);
   const [submittedJob, setSubmittedJob] = useState(null);
+  const [reportReason, setReportReason] = useState('');
+  const [reporting, setReporting] = useState(false);
+  const [reportFeedback, setReportFeedback] = useState('');
 
   const {
     jobs,
@@ -109,6 +112,21 @@ const ApplyJob = () => {
   return loadError ? <><Navbar /><div role="alert" className="panel m-8"><p>{loadError}</p><button onClick={fetchJob} className="secondary-button mt-4">Retry</button><button onClick={() => navigate('/')} className="primary-button mt-4 ml-3">Browse available jobs</button></div></> : jobData ? (
     <>
       <Navbar />
+      {isSignedIn && <form className="panel mx-4 my-4 sm:mx-10" onSubmit={async event => {
+        event.preventDefault(); setReporting(true); setReportFeedback('');
+        try {
+          const token = await getToken();
+          if (!token) throw new Error('Sign in to report a listing');
+          const { data } = await axios.post(backendUrl + `/api/jobs/${id}/report`, { reason: reportReason }, { headers: { Authorization: `Bearer ${token}` } });
+          if (!data.success) throw new Error(data.message);
+          setReportFeedback(data.message); setReportReason('');
+        } catch (error) { setReportFeedback(error.response?.data?.message || error.message); }
+        finally { setReporting(false); }
+      }}>
+        <label className="block">Report a suspicious listing<textarea className="border rounded p-2 w-full mt-2" required maxLength={1000} value={reportReason} onChange={event => setReportReason(event.target.value)} /></label>
+        <button className="secondary-button mt-2" disabled={reporting || !reportReason.trim()}>{reporting ? 'Sending report…' : 'Report job'}</button>
+        {reportFeedback && <p role="status" className="mt-2">{reportFeedback}</p>}
+      </form>}
 
       <div className="min-h-screen flex flex-col py-10 container px-4 2xl:px-20 mx-auto fade-up">
         <div className="bg-white text-black rounded-3xl w-full">

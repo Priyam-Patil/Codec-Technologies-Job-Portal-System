@@ -22,6 +22,7 @@
     "test:e2e": "playwright test",
     "test:e2e:audit": "playwright test --config playwright.audit.config.js",
     "test:e2e:live": "playwright test --config playwright.live.config.js",
+    "test:e2e:admin": "playwright test --config playwright.admin.config.js",
     "test:e2e:headed": "playwright test --headed"
   },
   "keywords": [],

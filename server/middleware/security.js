@@ -27,6 +27,6 @@ export function errorHandler(error, req, res, next) {
 }
 export const securityHeaders = (req, res, next) => {
   res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
-  if (req.path.startsWith('/api/users') || req.path.startsWith('/api/company')) res.set('Cache-Control', 'no-store');
+  if (req.path.startsWith('/api/users') || req.path.startsWith('/api/company') || req.path.startsWith('/api/admin')) res.set('Cache-Control', 'no-store');
   next();
 };

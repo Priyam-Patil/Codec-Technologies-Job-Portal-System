@@ -4,7 +4,7 @@ import { objectId, cleanHtml } from '../utils/validation.js';
 // Get all jobs
 export const getJobs = async (req, res) => {
   try {
-    const jobs = await Job.find({ visible: true }).populate({
+    const jobs = await Job.find({ visible: true, moderationStatus: { $ne: 'Blocked' } }).populate({
       path: "companyId",
       select: "name image",
     });
@@ -27,7 +27,7 @@ export const getJobById = async (req, res) => {
     const { id } = req.params;
     if (!objectId(id)) return res.status(400).json({ success: false, message: 'Invalid job ID' });
 
-    const job = await Job.findOne({ _id: id, visible: true }).populate({
+    const job = await Job.findOne({ _id: id, visible: true, moderationStatus: { $ne: 'Blocked' } }).populate({
       path: "companyId",
       select: "name image",
     });

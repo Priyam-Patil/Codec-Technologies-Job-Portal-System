@@ -1,7 +1,8 @@
+import { auditApi } from './test-origins.js';
 import { test, expect } from '@playwright/test';
 import http from 'node:http';
 import { createApp } from '../app.js';
-const api = process.env.JOB_PORTAL_AUDIT === '1' ? 'http://127.0.0.1:5102' : 'http://127.0.0.1:5101';
+const api = process.env.JOB_PORTAL_AUDIT === '1' ? auditApi : 'http://127.0.0.1:5101';
 
 test('repeated transport failures show actionable errors and Retry reloads real backend jobs', async ({ page }) => {
   let fail = true;

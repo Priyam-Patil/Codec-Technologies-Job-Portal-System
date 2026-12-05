@@ -1,3 +1,4 @@
+import { auditApi } from './test-origins.js';
 import { test, expect } from '@playwright/test';
 import { setupClerkTestingToken } from '@clerk/testing/playwright';
 import fs from 'node:fs/promises';
@@ -7,7 +8,7 @@ import mongoose from 'mongoose';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const auditMode = process.env.JOB_PORTAL_AUDIT === '1';
-const api = auditMode ? 'http://127.0.0.1:5102' : 'http://127.0.0.1:5101';
+const api = auditMode ? auditApi : 'http://127.0.0.1:5101';
 test.describe.configure({ mode: 'serial' });
 let session, candidate, recruiter, candidateContext, recruiterContext, account, project, title;
 const errors = [], failures = [];

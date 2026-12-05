@@ -84,15 +84,15 @@ export const changeVisibility = async (req, res) => {
 };
 export const analytics = async (req, res) => {
   const [jobs, groups, perJob] = await Promise.all([
-    Job.find({ companyId: req.company._id }).select('title visible').lean(),
+    Job.find({ companyId: req.company._id }).select('title visible moderationStatus').lean(),
     JobApplication.aggregate([{ $match: { companyId: req.company._id } }, { $group: { _id: '$status', count: { $sum: 1 } } }]),
     JobApplication.aggregate([{ $match: { companyId: req.company._id } }, { $group: { _id: '$jobId', count: { $sum: 1 } } }]),
   ]);
   const counts = Object.fromEntries(groups.map(item => [item._id, item.count]));
   const total = groups.reduce((sum, item) => sum + item.count, 0);
   const map = new Map(perJob.map(item => [String(item._id), item.count]));
-  res.json({ success: true, analytics: { totalJobs: jobs.length, activeJobs: jobs.filter(job => job.visible).length,
-    inactiveJobs: jobs.filter(job => !job.visible).length, totalApplications: total, pending: counts.Pending || 0,
+  res.json({ success: true, analytics: { totalJobs: jobs.length, activeJobs: jobs.filter(job => job.visible && job.moderationStatus !== 'Blocked').length,
+    inactiveJobs: jobs.filter(job => !job.visible || job.moderationStatus === 'Blocked').length, totalApplications: total, pending: counts.Pending || 0,
     accepted: counts.Accepted || 0, rejected: counts.Rejected || 0,
     applicationsPerJob: jobs.map(job => ({ id: job._id, title: job.title, count: map.get(String(job._id)) || 0 })) } });
 };

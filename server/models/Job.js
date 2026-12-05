@@ -11,6 +11,10 @@ const jobSchema = new mongoose.Schema({
   visible: { type: Boolean, default: true },
   jobType: { type: String, enum: ['Full-time', 'Part-time', 'Contract', 'Internship'] },
   workMode: { type: String, enum: ['Remote', 'Hybrid', 'Onsite'] },
+  moderationStatus: { type: String, enum: ['Approved', 'Blocked'], default: 'Approved' },
+  moderationReason: { type: String, maxlength: 1000, select: false },
+  moderatedBy: { type: String, select: false },
+  moderatedAt: Date,
   companyId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Company",
