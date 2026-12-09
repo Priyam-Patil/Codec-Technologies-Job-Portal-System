@@ -1,5 +1,6 @@
-import { createContext, useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axios from '../lib/api';
+import { createJobsLoader } from '../lib/jobs';
 import { toast } from 'react-toastify';
 import { useAuth, useUser } from '@clerk/clerk-react';
 
@@ -20,6 +21,7 @@ const AppContextState = ({ children }) => {
   const [jobs, setJobs] = useState([]);
   const [jobsLoading, setJobsLoading] = useState(true);
   const [jobsError, setJobsError] = useState('');
+  const [jobsRetry, setJobsRetry] = useState(null);
   const [showRecruiterLogin, setShowRecruiterLogin] = useState(false);
   const [companyToken, setCompanyToken] = useState(localStorage.getItem('companyToken'));
   const [companyData, setCompanyData] = useState(null);
@@ -38,15 +40,19 @@ const AppContextState = ({ children }) => {
     if (!data.success) throw new Error(data.message);
     return data;
   }, [backendUrl, getToken]);
+  const loadJobs = useMemo(() => createJobsLoader(axios, backendUrl + '/api/jobs', { onRetry: setJobsRetry }), [backendUrl]);
+  const jobsRequest = useRef(0);
   const fetchJobs = useCallback(async () => {
+    const request = ++jobsRequest.current;
+    setJobsLoading(true);
+    setJobsError('');
+    setJobsRetry(null);
     try {
-      const { data } = await axios.get(backendUrl + '/api/jobs');
-      if (!data.success) throw new Error(data.message);
-      setJobs(data.jobs);
-      setJobsError('');
-    } catch (error) { setJobsError(error.response?.data?.message || error.message); }
-    finally { setJobsLoading(false); }
-  }, [backendUrl]);
+      const result = await loadJobs();
+      if (request === jobsRequest.current) setJobs(result);
+    } catch (error) { if (request === jobsRequest.current) setJobsError(error.response?.data?.message || error.message); }
+    finally { if (request === jobsRequest.current) setJobsLoading(false); }
+  }, [loadJobs]);
   const logoutCompany = useCallback(() => {
     localStorage.removeItem('companyToken'); setCompanyToken(null); setCompanyData(null);
   }, []);
@@ -108,7 +114,7 @@ const AppContextState = ({ children }) => {
     }
     return () => { active = false; };
   }, [user?.id, candidateRequest]);
-  return <AppContext.Provider value={{ searchFilter, setSearchFilter, isSearched, setIsSearched, jobs, setJobs, jobsLoading, jobsError,
+  return <AppContext.Provider value={{ searchFilter, setSearchFilter, isSearched, setIsSearched, jobs, setJobs, jobsLoading, jobsError, jobsRetry,
     showRecruiterLogin, setShowRecruiterLogin, companyToken, setCompanyToken, companyData, setCompanyData,
     userData, setUserData, userError, userLoading, companyError, applicationsError, userApplications, setUserApplications, backendUrl, fetchJobs, fetchCompanyData,
     fetchUserData, fetchUserApplications, logoutCompany, savedJobs, fetchSavedJobs, toggleSavedJob, candidateRequest }}>{children}</AppContext.Provider>;

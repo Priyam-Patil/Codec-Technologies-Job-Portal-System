@@ -3,7 +3,7 @@ import { AppContext } from '../context/AppContext';
 import JobCard from './JobCard';
 
 export default function JobListing() {
-  const { searchFilter, setSearchFilter, jobs, jobsLoading, jobsError, fetchJobs, userApplications } = useContext(AppContext);
+  const { searchFilter, setSearchFilter, jobs, jobsLoading, jobsError, jobsRetry, fetchJobs, userApplications } = useContext(AppContext);
   const [showFilter, setShowFilter] = useState(true);
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState({ category: [], location: [], level: '', jobType: '', workMode: '', minSalary: '', maxSalary: '', hideApplied: false });
@@ -32,9 +32,9 @@ export default function JobListing() {
         <button className="secondary-button w-full" onClick={() => { setFilters({ category: [], location: [], level: '', jobType: '', workMode: '', minSalary: '', maxSalary: '', hideApplied: false }); setSearchFilter({ title: '', location: '' }); setPage(1); }}>Clear filters</button>
       </div>
     </aside>
-    <section className="min-w-0 flex-1" id="job-list"><p className="eyebrow text-blue-700">DISCOVER OPPORTUNITIES</p><h2 className="text-3xl font-bold mt-2">Make your next move.</h2><p className="text-slate-600 mt-3 mb-7">{jobsLoading ? 'Loading opportunities…' : `${filtered.length} jobs matching your search`}</p>
+    <section className="min-w-0 flex-1" id="job-list"><p className="eyebrow text-blue-700">DISCOVER OPPORTUNITIES</p><h2 className="text-3xl font-bold mt-2">Make your next move.</h2><p className="text-slate-600 mt-3 mb-7">{jobsLoading ? 'Loading opportunities…' : jobsError ? 'Job listings could not be refreshed.' : `${filtered.length} jobs matching your search`}</p>
       {jobsError ? <div className="panel" role="alert"><p>{jobsError}</p><button onClick={fetchJobs} className="primary-button mt-4">Retry</button></div>
-        : jobsLoading ? <div className="job-grid" role="status">{[1,2,3].map(item => <div key={item} className="panel h-64 animate-pulse bg-slate-100" />)}<span className="sr-only">Loading jobs</span></div>
+        : jobsLoading ? <div role="status" aria-live="polite"><p className="text-slate-600 mb-4">{jobsRetry ? `The job service is taking longer than usual. Reconnecting automatically (attempt ${jobsRetry.attempt} of ${jobsRetry.maxAttempts})…` : 'Connecting to the job service…'}</p><div className="job-grid">{[1,2,3].map(item => <div key={item} className="panel h-64 animate-pulse bg-slate-100" />)}</div><span className="sr-only">Loading jobs</span></div>
           : filtered.length ? <><div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">{filtered.slice((currentPage - 1) * 6, currentPage * 6).map(job => <JobCard key={job._id} job={job} />)}</div><nav aria-label="Job pages" className="flex justify-center items-center gap-4 mt-8"><button className="secondary-button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button><span>{currentPage} / {totalPages}</span><button className="secondary-button" disabled={currentPage === totalPages} onClick={() => setPage(currentPage + 1)}>Next</button></nav></>
             : <div className="panel py-16 text-center"><h3 className="font-semibold text-xl">No matching opportunities yet</h3><p className="text-slate-600 mt-3">Try a different title or broaden your filters.</p></div>}
     </section>

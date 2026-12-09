@@ -3,7 +3,7 @@ import { assets } from "../assets/assets";
 import { AppContext } from "../context/AppContext";
 
 const Hero = () => {
-  const { searchFilter, setSearchFilter, setIsSearched, jobs, jobsLoading } = useContext(AppContext);
+  const { searchFilter, setSearchFilter, setIsSearched, jobs, jobsLoading, jobsError } = useContext(AppContext);
 
 
   const onSearch = event => { event.preventDefault(); setIsSearched(true); document.getElementById('job-list')?.scrollIntoView({ behavior: 'smooth' }); };
@@ -20,7 +20,7 @@ const Hero = () => {
           </p>
 
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-5 leading-tight">
-            {jobsLoading ? 'Find your next opportunity' : `${jobs.length} opportunities to explore`}
+            {jobsLoading || jobsError ? 'Find your next opportunity' : `${jobs.length} opportunities to explore`}
           </h2>
 
           <p className="mb-10 max-w-2xl mx-auto text-sm md:text-base font-light px-5 text-blue-50">
