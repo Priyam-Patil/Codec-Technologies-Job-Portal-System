@@ -1,0 +1,426 @@
+{
+  "summary": {
+    "distinctLocalBrowserCases": 59,
+    "passed": 59,
+    "remainingFailures": 0,
+    "realServiceLocal": 52,
+    "controlledLocal": 7,
+    "hostedAuthenticatedAcceptance": "BLOCKED",
+    "note": "Actual full run plus corrected targeted reruns, final visual, direct-route and startup suites; unique cases, not a single clean execution. Historical failed attempts retained privately."
+  },
+  "cases": [
+    {
+      "project": "desktop",
+      "file": "admin.spec.js",
+      "name": "real Clerk admin moderation, reporting, persistence, privacy and role revocation",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "admin.spec.js",
+      "name": "real Clerk admin moderation, reporting, persistence, privacy and role revocation",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "admin.spec.js",
+      "name": "real Clerk admin moderation, reporting, persistence, privacy and role revocation",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "edge-cases.spec.js",
+      "name": "all public and guarded routes, stale recruiter session and missing job recovery",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "edge-cases.spec.js",
+      "name": "all public and guarded routes, stale recruiter session and missing job recovery",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "edge-cases.spec.js",
+      "name": "all public and guarded routes, stale recruiter session and missing job recovery",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "edge-cases.spec.js",
+      "name": "network error is displayed and Retry returns to real jobs; search Enter and clear stay synchronized",
+      "status": "PASS",
+      "scope": "CONTROLLED LOCAL FAILURE"
+    },
+    {
+      "project": "tablet",
+      "file": "edge-cases.spec.js",
+      "name": "network error is displayed and Retry returns to real jobs; search Enter and clear stay synchronized",
+      "status": "PASS",
+      "scope": "CONTROLLED LOCAL FAILURE"
+    },
+    {
+      "project": "mobile",
+      "file": "edge-cases.spec.js",
+      "name": "network error is displayed and Retry returns to real jobs; search Enter and clear stay synchronized",
+      "status": "PASS",
+      "scope": "CONTROLLED LOCAL FAILURE"
+    },
+    {
+      "project": "desktop",
+      "file": "edge-cases.spec.js",
+      "name": "recruiter modal keyboard, invalid credentials, required fields and recovery controls",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "edge-cases.spec.js",
+      "name": "recruiter modal keyboard, invalid credentials, required fields and recovery controls",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "edge-cases.spec.js",
+      "name": "recruiter modal keyboard, invalid credentials, required fields and recovery controls",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "edge-cases.spec.js",
+      "name": "saved jobs survive reload without duplicates; profile rejects unsafe links; unrecognized resume skills are reported honestly",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "edge-cases.spec.js",
+      "name": "saved jobs survive reload without duplicates; profile rejects unsafe links; unrecognized resume skills are reported honestly",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "edge-cases.spec.js",
+      "name": "saved jobs survive reload without duplicates; profile rejects unsafe links; unrecognized resume skills are reported honestly",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "journeys.spec.js",
+      "name": "homepage renders styled content; real API search and advanced filters work",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "journeys.spec.js",
+      "name": "homepage renders styled content; real API search and advanced filters work",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "journeys.spec.js",
+      "name": "homepage renders styled content; real API search and advanced filters work",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "journeys.spec.js",
+      "name": "candidate signs in through REAL Clerk password and test OTP; API verifies the real session",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "journeys.spec.js",
+      "name": "candidate signs in through REAL Clerk password and test OTP; API verifies the real session",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "journeys.spec.js",
+      "name": "candidate signs in through REAL Clerk password and test OTP; API verifies the real session",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "journeys.spec.js",
+      "name": "candidate profile updates persist after browser refresh",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "journeys.spec.js",
+      "name": "candidate profile updates persist after browser refresh",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "journeys.spec.js",
+      "name": "candidate profile updates persist after browser refresh",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "journeys.spec.js",
+      "name": "candidate saves and removes jobs with persisted browser-visible results",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "journeys.spec.js",
+      "name": "candidate saves and removes jobs with persisted browser-visible results",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "journeys.spec.js",
+      "name": "candidate saves and removes jobs with persisted browser-visible results",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "journeys.spec.js",
+      "name": "real PDF upload reaches Cloudinary; analysis, matching and private download work",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "journeys.spec.js",
+      "name": "real PDF upload reaches Cloudinary; analysis, matching and private download work",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "journeys.spec.js",
+      "name": "real PDF upload reaches Cloudinary; analysis, matching and private download work",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "journeys.spec.js",
+      "name": "recruiter signs in and creates, edits and hides an owned job in the browser",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "journeys.spec.js",
+      "name": "recruiter signs in and creates, edits and hides an owned job in the browser",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "journeys.spec.js",
+      "name": "recruiter signs in and creates, edits and hides an owned job in the browser",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "journeys.spec.js",
+      "name": "candidate opens job details, applies once and sees pending history",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "journeys.spec.js",
+      "name": "candidate opens job details, applies once and sees pending history",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "journeys.spec.js",
+      "name": "candidate opens job details, applies once and sees pending history",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "journeys.spec.js",
+      "name": "recruiter reviews real applicant resume, changes status and schedules/updates interview",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "journeys.spec.js",
+      "name": "recruiter reviews real applicant resume, changes status and schedules/updates interview",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "journeys.spec.js",
+      "name": "recruiter reviews real applicant resume, changes status and schedules/updates interview",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "journeys.spec.js",
+      "name": "analytics charts show real application counts and another recruiter is denied access",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "journeys.spec.js",
+      "name": "analytics charts show real application counts and another recruiter is denied access",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "journeys.spec.js",
+      "name": "analytics charts show real application counts and another recruiter is denied access",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "journeys.spec.js",
+      "name": "candidate and recruiter sign out; no uncaught errors or failed local network requests",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "journeys.spec.js",
+      "name": "candidate and recruiter sign out; no uncaught errors or failed local network requests",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "journeys.spec.js",
+      "name": "candidate and recruiter sign out; no uncaught errors or failed local network requests",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "live-additional.spec.js",
+      "name": "candidate privacy and complete application/interview lifecycle persist through real browser controls",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "live-additional.spec.js",
+      "name": "candidate privacy and complete application/interview lifecycle persist through real browser controls",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "live-additional.spec.js",
+      "name": "candidate privacy and complete application/interview lifecycle persist through real browser controls",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "live-registration.spec.js",
+      "name": "candidate registers through real Clerk UI, verifies email, persists profile and signs out",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "live-registration.spec.js",
+      "name": "candidate registers through real Clerk UI, verifies email, persists profile and signs out",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "live-registration.spec.js",
+      "name": "candidate registers through real Clerk UI, verifies email, persists profile and signs out",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "desktop",
+      "file": "polish-visual.spec.js",
+      "name": "final light surfaces, banner contrast, exact footer and keyboard home navigation",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "tablet",
+      "file": "polish-visual.spec.js",
+      "name": "final light surfaces, banner contrast, exact footer and keyboard home navigation",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "mobile",
+      "file": "polish-visual.spec.js",
+      "name": "final light surfaces, banner contrast, exact footer and keyboard home navigation",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    },
+    {
+      "project": "",
+      "file": "startup-recovery.spec.js",
+      "name": "pending initial read never shows zero jobs; real data appears automatically",
+      "status": "PASS",
+      "scope": "CONTROLLED LOCAL STARTUP"
+    },
+    {
+      "project": "",
+      "file": "startup-recovery.spec.js",
+      "name": "transient transport failures recover without Retry; success uses real upstream jobs",
+      "status": "PASS",
+      "scope": "CONTROLLED LOCAL STARTUP"
+    },
+    {
+      "project": "",
+      "file": "startup-recovery.spec.js",
+      "name": "exhausted retries show an honest error without zero count and manual Retry recovers",
+      "status": "PASS",
+      "scope": "CONTROLLED LOCAL STARTUP"
+    },
+    {
+      "project": "",
+      "file": "startup-recovery.spec.js",
+      "name": "a request beyond the unchanged 15-second timeout recovers automatically",
+      "status": "PASS",
+      "scope": "CONTROLLED LOCAL STARTUP"
+    },
+    {
+      "project": "desktop",
+      "file": "route-acceptance.spec.js",
+      "name": "direct navigation and refresh cover every application route with the appropriate role",
+      "status": "PASS",
+      "scope": "REAL SERVICE LOCAL BROWSER"
+    }
+  ]
+}
