@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import connectDB, { verifyStagingDatabase } from '../config/db.js';
+import connectDB, { verifyStagingDatabase, verifyStagingUri } from '../config/db.js';
+import { uploadBuffer, resumeUrl } from '../utils/resume.js';
 import { databaseDiagnostic } from '../utils/databaseDiagnostic.js';
 
 test('publication Preview rejects missing and wrong database targets before connecting', async t => {
@@ -14,6 +15,27 @@ test('publication Preview rejects missing and wrong database targets before conn
   assert.deepEqual(console.error.mock.calls.map(call => call.arguments), [
     ['[insiderjobs-db] DATABASE_URI_MISSING'], ['[insiderjobs-db] DATABASE_STAGING_TARGET_MISMATCH'],
   ]);
+});
+
+test('explicit staging mode protects a non-Vercel service', async t => {
+  t.mock.method(console, 'error', () => {});
+  const previous = process.env;
+  process.env = { ...previous, INSIDERJOBS_STAGING: '1', VERCEL_ENV: '', VERCEL_GIT_COMMIT_REF: '',
+    MONGODB_URI: 'mongodb://example.invalid/wrong_database', CLOUDINARY_NAME: 'fixture',
+    CLOUDINARY_API_KEY: 'fixture', CLOUDINARY_SECRET_KEY: 'fixture' };
+  try {
+    await assert.rejects(connectDB(), { code: 'DATABASE_STAGING_TARGET_MISMATCH' });
+    await assert.rejects(uploadBuffer(Buffer.alloc(0)), { status: 503 });
+    assert.equal(resumeUrl({ resume: 'https://example.invalid/private.pdf' }), null);
+  } finally { process.env = previous; }
+});
+
+test('staging requires verified TLS and accepts the standard secure SRV configuration', () => {
+  const source = 'mongodb+srv://' + ['insiderjobs_staging_app', 'fixture'].join(':') + '@example.invalid/insiderjobs_staging';
+  assert.doesNotThrow(() => verifyStagingUri(source));
+  for (const option of ['tls=false', 'tlsInsecure=true', 'tlsAllowInvalidCertificates=true', 'tlsAllowInvalidHostnames=true']) {
+    assert.throws(() => verifyStagingUri(`${source}?${option}`), { code: 'DATABASE_STAGING_TLS_REQUIRED' });
+  }
 });
 
 test('staging requires the exact account and exclusively the database-scoped readWrite grant', async () => {

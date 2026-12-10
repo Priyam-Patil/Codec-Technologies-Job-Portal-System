@@ -1,6 +1,6 @@
 // Return only controlled diagnostics. Driver messages may contain confidential hosts/URIs.
 export function databaseDiagnostic(error) {
-  const configurationCodes = new Set(['DATABASE_URI_MISSING', 'DATABASE_STAGING_TARGET_MISMATCH', 'DATABASE_STAGING_ROLE_MISMATCH']);
+  const configurationCodes = new Set(['DATABASE_URI_MISSING', 'DATABASE_STAGING_TARGET_MISMATCH', 'DATABASE_STAGING_ROLE_MISMATCH', 'DATABASE_STAGING_TLS_REQUIRED']);
   if (configurationCodes.has(error?.code)) return { code: error.code, message: 'Review the Preview database configuration and isolation.' };
   const codes = new Set();
   const visit = (value, depth = 0) => {

@@ -1,15 +1,17 @@
 import { Worker } from 'node:worker_threads';
 import { v2 as cloudinary } from 'cloudinary';
+import { isIsolatedStaging } from '../config/staging.js';
 
-const previewStorageUnavailable = () => process.env.VERCEL_ENV === 'preview' &&
-  ![process.env.CLOUDINARY_NAME, process.env.CLOUDINARY_API_KEY, process.env.CLOUDINARY_SECRET_KEY].every(value => value?.trim());
+const previewStorageUnavailable = () => isIsolatedStaging() || (process.env.VERCEL_ENV === 'preview' &&
+  ![process.env.CLOUDINARY_NAME, process.env.CLOUDINARY_API_KEY, process.env.CLOUDINARY_SECRET_KEY].every(value => value?.trim()));
 
 export function requirePreviewStorage(req, res, next) {
-  if (previewStorageUnavailable()) return res.status(503).json({ success: false, code: 'STORAGE_UNAVAILABLE', message: 'Uploads are unavailable in this Preview.' });
+  if (previewStorageUnavailable()) return res.status(503).json({ success: false, code: 'STORAGE_UNAVAILABLE', message: 'Uploads are unavailable in this environment.' });
   next();
 }
 
 export function uploadBuffer(buffer, options = {}) {
+  if (previewStorageUnavailable()) return Promise.reject(Object.assign(new Error('Uploads are unavailable in this environment.'), { status: 503 }));
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(options, (error, result) => error ? reject(error) : resolve(result));
     stream.end(buffer);

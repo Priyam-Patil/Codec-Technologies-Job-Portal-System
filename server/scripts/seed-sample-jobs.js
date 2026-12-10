@@ -6,6 +6,7 @@ import bcrypt from 'bcrypt';
 import Job from '../models/Job.js';
 import Company from '../models/Company.js';
 import { sampleJobs, sampleNamespace } from '../data/sampleJobs.js';
+import { verifyStagingDatabase, verifyStagingUri } from '../config/db.js';
 
 const id = key => new mongoose.Types.ObjectId(createHash('sha256').update(`${sampleNamespace}:${key}`).digest('hex').slice(0, 24));
 export function validateSeedTarget(uri) {
@@ -22,14 +23,7 @@ export function validateSeedTarget(uri) {
 export async function publishSamples(connection, { apply = false, now = Date.now() } = {}) {
   const database = connection.name;
   if (!['insiderjobs_staging', 'insiderjobs_demo', 'insiderjobs_sample_tests'].includes(database)) throw new Error('Refusing non-isolated database');
-  if (database === 'insiderjobs_staging') {
-    // Authenticated user privileges must be exclusively readWrite on this database.
-    const status = await connection.db.admin().command({ connectionStatus: 1 });
-    const roles = status.authInfo?.authenticatedUserRoles;
-    if (!Array.isArray(roles) || !roles.length || roles.some(role => role.role !== 'readWrite' || role.db !== database)) {
-      throw new Error('Staging requires exclusively readWrite on insiderjobs_staging');
-    }
-  }
+  if (database === 'insiderjobs_staging') await verifyStagingDatabase(connection);
   const rows = sampleJobs(now);
   // Complete collision preflight before any write. No existing document is updated.
   for (const row of rows) {
@@ -63,6 +57,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const uri = process.env.SAMPLE_DATABASE_URI;
     if (!uri) throw new Error('Supply SAMPLE_DATABASE_URI securely in the process environment; no environment file is read');
     const { database } = validateSeedTarget(uri);
+    if (database === 'insiderjobs_staging') verifyStagingUri(uri);
     await mongoose.connect(uri, { autoIndex: false, serverSelectionTimeoutMS: 10000 });
     if (mongoose.connection.name !== database) throw new Error('Database target mismatch');
     console.log(JSON.stringify(await publishSamples(mongoose.connection, { apply: process.argv.includes('--apply') })));

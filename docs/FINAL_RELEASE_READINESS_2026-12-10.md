@@ -30,4 +30,24 @@ On the next Preview deployment, open **Vercel → codec-technologies-job-portal-
 
 The direct Clerk browser script request now returns HTTP 200 with JavaScript content from this workstation. The earlier Chromium error does not establish that the key pair is invalid. Actual browser authentication still requires an end-to-end test with the staging Clerk instance.
 
+### Invocation follow-up
+
+Vercel inspection maps `dpl_FKiohhaeoCGvKjoCKiQ8Yqj75w1e` to the earlier `fswis3kv4` Preview. The supplied `/health` invocation took 10.04 seconds on `iad1`, consistent with the explicit `serverSelectionTimeoutMS: 10000` in `server/config/db.js`. Timing does not distinguish Atlas access rules, DNS, TLS, or a different server-selection failure. The diagnostic build is the Ready deployment `dpl_6PjdHmcb9nFoboNLFAfJW4za2ShQ` at `https://codec-technologies-job-portal-system-server-4ya7dassf.vercel.app`. The next diagnostic request must use that immutable URL. Keep Vercel Authentication enabled.
+
+The six staging-guard and sample-job tests passed separately on Node.js 26.15.0 and 24.24.0. Node 26 is LTS and the package engine constraints accept it. MongoDB's public driver matrix documents 24.x for driver 7.x. Node 24 is a fallback compatibility baseline if a new Preview diagnostic shows a runtime-specific problem. No runtime migration was needed for the local tests.
+
 The [rollback plan](ROLLBACK_PLAN_2026-12-10.md) remains applicable.
+
+## Render Free staging setup
+
+The owner's allowlisted laptop resolved three Atlas SRV records and passed TLS, authentication and exact restricted-role verification. The Vercel Preview continues to report `DATABASE_TLS_FAILED`. This isolates the observed failure to a difference in the hosted route or runtime. It does not establish the particular TLS alert or prove the Vercel source IP was rejected. Vercel Hobby has no native stable outbound IP feature. No Atlas access entries were changed.
+
+1. In Render, create a new **Web Service** named `insiderjobs-staging-api` from the internship repository. Select branch `codex/insiderjobs-publication-20261210`, root `server`, runtime **Node**, region **Singapore**, instance **Free**, auto-deploy **Off**, build `npm ci`, start `INSIDERJOBS_STAGING=1 npm start`, and health path `/health`. Create it without database or provider secrets. Its first startup may fail closed while the database URI is absent.
+2. In that exact service, open **Connect → Outbound**. In Atlas, compare every listed CIDR against the active **Network Access** entries for the project that owns the staging database. Require complete coverage of every CIDR because a Render instance may use any address in the set. A region label or overlap is insufficient. If any CIDR is uncovered, stop before adding secrets. This setup requires no changes to the shared Atlas access list.
+3. In the new service's **Environment**, set `NODE_VERSION=24.24.0`, `INSIDERJOBS_STAGING=1`, `MONGODB_URI` for the rotated restricted staging account, a staging-only `JWT_SECRET`, and the matching Clerk development `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`. Use `ALLOWED_ORIGINS=https://staging-origin-unset.invalid` until the exact Ready frontend Preview URL is known. Leave all Cloudinary variables unset. Resend variables `RESEND_API_KEY` and `EMAIL_FROM` are optional and should only be enabled for authorized test delivery. `CLERK_WEBHOOK_SECRET` is only needed to verify staging webhook events.
+4. Deploy the publication commit to this new staging service and share the assigned HTTPS URL. Check `/health` for HTTP 200, then confirm the API returns the expected isolated staging state before writes. In staging mode startup checks the exact database, account and exclusive role over verified TLS. The staging seed checks the same isolation before inserting. Run its dry run before `--apply`.
+5. In the existing internship Vercel frontend, configure the publication branch's Preview-only `VITE_BACKEND_URL` to the verified Render origin and permit that branch's Preview build. After it is Ready, set Render `ALLOWED_ORIGINS` and `RECRUITER_RESET_ORIGIN` to the exact frontend Preview origin. Verify CORS, job reads and authenticated workflows using test identities. Uploads and storage-dependent recruiter registration remain intentionally unavailable in isolated staging.
+
+Targeted database and seed tests passed in eight cases, including insecure TLS rejection and non-Vercel storage isolation. The records, allowlists and existing services were left untouched. Hosted acceptance remains blocked on creation of the separate service, verification of its CIDRs and authenticated database health.
+
+[Render outbound IP ranges](https://render.com/docs/outbound-ip-addresses) · [Render Free web services](https://render.com/docs/free) · [Vercel Static IPs](https://vercel.com/docs/networking/static-ips)

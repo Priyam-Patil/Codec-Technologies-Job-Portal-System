@@ -1,9 +1,9 @@
 import mongoose from 'mongoose';
 import { databaseDiagnostic } from '../utils/databaseDiagnostic.js';
+import { isIsolatedStaging } from './staging.js';
 
 let pending;
 let verifiedConnection;
-const publicationBranch = 'codex/insiderjobs-publication-20261210';
 const stagingDatabase = 'insiderjobs_staging';
 const stagingUser = 'insiderjobs_staging_app';
 
@@ -21,18 +21,25 @@ export async function verifyStagingDatabase(connection) {
   }
 }
 
+export function verifyStagingUri(uri) {
+  // Parsing options does not open a socket.
+  const { options } = new mongoose.mongo.MongoClient(uri);
+  if (options.dbName !== stagingDatabase || options.credentials?.username !== stagingUser) {
+    throw databaseError('DATABASE_STAGING_TARGET_MISMATCH');
+  }
+  // The driver translates URI bypass flags into these Node TLS options.
+  if (options.tls !== true || options.rejectUnauthorized === false || options.checkServerIdentity ||
+      process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
+    throw databaseError('DATABASE_STAGING_TLS_REQUIRED');
+  }
+}
+
 async function openDatabase() {
   const uri = process.env.MONGODB_URI;
   if (!uri?.trim()) throw databaseError('DATABASE_URI_MISSING');
   const options = { autoIndex: false, autoCreate: false, serverSelectionTimeoutMS: 10000 };
-  const staging = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === publicationBranch;
-  if (staging) {
-    // MongoClient parses the effective database and credentials without opening a socket.
-    const { options: parsed } = new mongoose.mongo.MongoClient(uri);
-    if (parsed.dbName !== stagingDatabase || parsed.credentials?.username !== stagingUser) {
-      throw databaseError('DATABASE_STAGING_TARGET_MISMATCH');
-    }
-  }
+  const staging = isIsolatedStaging();
+  if (staging) verifyStagingUri(uri);
   await mongoose.connect(uri, options);
   if (staging) {
     try { await verifyStagingDatabase(mongoose.connection); }
@@ -46,7 +53,7 @@ export default async function connectDB() {
   if (pending) return pending;
   if (verifiedConnection?.readyState === 1) return verifiedConnection;
   pending = openDatabase().catch(error => {
-    if (process.env.VERCEL_ENV === 'preview') {
+    if (isIsolatedStaging() || process.env.VERCEL_ENV === 'preview') {
       console.error(`[insiderjobs-db] ${databaseDiagnostic(error).code}`);
     }
     throw error;

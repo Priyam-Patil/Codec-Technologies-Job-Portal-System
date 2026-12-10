@@ -5,8 +5,9 @@ import connectDB from './config/db.js';
 import connectCloudinary from './config/cloudinary.js';
 import { createApp } from './app.js';
 import { databaseDiagnostic } from './utils/databaseDiagnostic.js';
+import { isIsolatedStaging } from './config/staging.js';
 
-connectCloudinary();
+if (!isIsolatedStaging()) connectCloudinary();
 // Lazy connection runs inside Express, after CORS, including on failure.
 const app = createApp({ connectDatabase: connectDB });
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

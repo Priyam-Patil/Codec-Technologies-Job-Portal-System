@@ -52,6 +52,8 @@ See the [final release readiness report](docs/FINAL_RELEASE_READINESS_2026-12-10
 
 The publication Preview checks its MongoDB database name, account and restricted role before serving application requests. Preview runtime logs emit sanitized `[insiderjobs-db]` categories for connection failures.
 
+For a separate Render Free staging backend, set `INSIDERJOBS_STAGING=1`. Staging requires verified MongoDB TLS and the exact restricted staging account. It disables Cloudinary uploads and resume links. Compare the service's outbound CIDRs with the existing Atlas access list before supplying credentials. See the [staging setup](docs/FINAL_RELEASE_READINESS_2026-12-10.md#render-free-staging-setup).
+
 | Requirement | Source status | Verification status |
 |---|---|---|
 | Job listings and applications | Implemented | Local API/unit evidence; new sample catalog browser run incomplete |

@@ -1,5 +1,7 @@
 # Complete API endpoint audit — 10 December 2026
 
+Render staging follow-up: the existing 38 routes and acceptance totals are unchanged. With `INSIDERJOBS_STAGING=1`, resume upload and company logo registration return `503 STORAGE_UNAVAILABLE`, and resume links are unavailable. A targeted regression verifies that uploads cannot reach Cloudinary in this mode, even if credential variables exist. Hosted Render acceptance awaits network and database verification.
+
 **Scope:** source and runtime registry, frontend consumers, isolated positive/negative integration evidence and separate hosted limitations. Historical November audit is preserved.
 
 **36 explicit endpoints; 36 exercised locally; 31 pass local core acceptance; 5 partial external acceptance; 0 remaining executed failures; 0 unexecuted endpoints.**
