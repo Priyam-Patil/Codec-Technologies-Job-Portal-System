@@ -1,3 +1,4 @@
+import { requirePreviewStorage } from '../utils/resume.js';
 import express from "express";
 import {
   getUserData,
@@ -30,6 +31,6 @@ router.post("/apply", applyForJob);
 router.get("/applications", getUserJobApplications);
 
 // Update user profile resume
-router.post("/update-resume", rateLimit({ limit: 5 }), upload.single("resume"), updateUserResume);
+router.post("/update-resume", requirePreviewStorage, rateLimit({ limit: 5 }), upload.single("resume"), updateUserResume);
 
 export default router;

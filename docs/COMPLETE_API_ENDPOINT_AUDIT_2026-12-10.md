@@ -542,3 +542,48 @@ npm run test:integration
 ```
 
 The machine-readable [endpoint reference](API_ENDPOINT_REFERENCE_2026-12-10.json) contains every requested inventory field. See [release verification](FINAL_POLISH_VERIFICATION_2026-12-10.md) and [staging gate](STAGING_ACCEPTANCE_GATE_2026-12-10.md).
+
+## Fresh local HTTP acceptance — 10 December 2026
+
+The following table supersedes the historical 36-route counts above. Source and Express runtime register 38 explicit routes (19 GET, 9 POST, 9 PUT, 1 DELETE). Observed statuses combine the fresh API and admin integration suites against disposable MongoDB. Clerk identity and selected provider transports are substituted. Authorized business success and denial cases are distinct. All hosted rows are blocked on Preview access/database readiness.
+
+| Method | Endpoint | Required role | Expected result | Actual HTTP status | Local status | Hosted Preview status | Remaining issue |
+|---|---|---|---|---|---|---|---|
+| PUT | $(System.Management.Automation.OrderedHashtable.path) | Admin Clerk private role | 200 success/account; 400/403/404/503 | 200, 400, 401, 403, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Admin Clerk private role | 200 accounts/page/total/pages; 400 invalid | 200, 400, 401, 403 | PASS | BLOCKED | Hosted acceptance pending |
+| PUT | $(System.Management.Automation.OrderedHashtable.path) | Admin Clerk private role | 200 success/job; 400 invalid; 404 missing | 200, 400, 401, 403, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Admin Clerk private role | 200 jobs/page/total/pages; 400 invalid filters | 200, 400, 401, 403, 503 | PASS | BLOCKED | Hosted acceptance pending |
+| PUT | $(System.Management.Automation.OrderedHashtable.path) | Admin Clerk private role | 200 success/report; 400/404 | 200, 400, 401, 403, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Admin Clerk private role | 200 reports/page/total/pages; 400 invalid | 200, 400, 401, 403 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Admin Clerk private role | 200 success/statistics; 401/403/503 | 200, 401, 403 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/analytics | 200, 401 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/applications; other companies are excluded | 200, 401 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/url; 400 invalid; 404 missing/not owned/no resume | 200, 400, 401, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| PUT | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/application or unchanged; notification status; 400/404 | 200, 400, 401, 404 | PARTIAL | BLOCKED | Status persistence verified; real status email delivery not verified. |
+| PUT | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/job; 400 invalid; 404 unavailable/not owned | 200, 400, 401, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/company; 401 invalid session; 403 suspended | 200, 401 | PASS | BLOCKED | Hosted acceptance pending |
+| PUT | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/application/notification; 400 invalid/past schedule; 404 not owned | 200, 400, 401, 404 | PARTIAL | BLOCKED | Interview persistence verified; real interview email delivery not verified. |
+| PUT | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/job; 400 validation; 404 unavailable/not owned | 200, 400, 401, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/jobsData | 200, 401, 403 | PASS | BLOCKED | Hosted acceptance pending |
+| POST | $(System.Management.Automation.OrderedHashtable.path) | Public | 200 company/token; 400 malformed; 401 invalid; 403 suspended; 429 throttled | 200, 400, 401, 403 | PASS | BLOCKED | Hosted acceptance pending |
+| POST | $(System.Management.Automation.OrderedHashtable.path) | Public with emailed token | 200 reset or 400 invalid, expired or reused token | 200, 400 | PARTIAL | BLOCKED | Hosted email and recovery browser flow pending |
+| POST | $(System.Management.Automation.OrderedHashtable.path) | Public | 202 generic acknowledgement | 202 | PARTIAL | BLOCKED | Resend transport stubbed, real delivery pending |
+| POST | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 201 success/job; 400 validation | 201, 400, 401 | PASS | BLOCKED | Hosted acceptance pending |
+| POST | $(System.Management.Automation.OrderedHashtable.path) | Public | 201 company/token; 400 invalid; 409 duplicate; 413 oversized | 201, 400, 409, 413, 503 | PARTIAL | BLOCKED | Logo upload transport stubbed in fresh API tests; no fresh real-provider recruiter signup browser case. |
+| POST | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 200 success/message; 400 invalid; 404 unavailable | 200, 400, 401, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/job; 400 invalid ID; 404 missing/hidden/blocked | 200, 400, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Recruiter HS256 JWT | 200 success/jobs; safe 500 | 200, 500 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 200 success/applications | 200, 401 | PASS | BLOCKED | Hosted acceptance pending |
+| POST | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 201 success/message/notification; 400/404/409 | 201, 400, 401, 404, 409 | PARTIAL | BLOCKED | Application persistence verified; real submission email delivery not verified. |
+| PUT | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 200 success/user; 400 invalid; identity fields ignored | 200, 400, 401 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 200 skills/analysis/recommendations/comparison/fallback; 400/404 invalid comparison | 200, 400, 401, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 200 success/url; 404 no resume | 200, 401, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| DELETE | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 200 success/message; 400 invalid ID; removal idempotent | 200, 400, 401 | PASS | BLOCKED | Hosted acceptance pending |
+| PUT | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 200 success/message; 400/404 | 200, 400, 401, 404 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 200 success/jobs | 200, 401 | PASS | BLOCKED | Hosted acceptance pending |
+| POST | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 200 analysis/processingStatus/user; 400/413/422; safe storage failure | 200, 400, 401, 413, 429, 500, 503 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Candidate Clerk session | 200 success/user; 401; 403 suspended; bootstrap may fail safely | 200, 401, 403 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Public | 404 outside development; sanitized 500 in development | 404, 500 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Public | text API Working | 200 | PASS | BLOCKED | Hosted acceptance pending |
+| GET | $(System.Management.Automation.OrderedHashtable.path) | Public | success; service; database; 200 or 503 | 200 | PASS | BLOCKED | Hosted acceptance pending |
+| POST | $(System.Management.Automation.OrderedHashtable.path) | Svix signature | 200 success; invalid signatures/events 400 | 200, 400 | PARTIAL | BLOCKED | Real Clerk webhook delivery not verified; signed local lifecycle/signature tests passed. |

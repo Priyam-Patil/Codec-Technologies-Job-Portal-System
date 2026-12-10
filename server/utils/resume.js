@@ -1,6 +1,14 @@
 import { Worker } from 'node:worker_threads';
 import { v2 as cloudinary } from 'cloudinary';
 
+const previewStorageUnavailable = () => process.env.VERCEL_ENV === 'preview' &&
+  ![process.env.CLOUDINARY_NAME, process.env.CLOUDINARY_API_KEY, process.env.CLOUDINARY_SECRET_KEY].every(value => value?.trim());
+
+export function requirePreviewStorage(req, res, next) {
+  if (previewStorageUnavailable()) return res.status(503).json({ success: false, code: 'STORAGE_UNAVAILABLE', message: 'Uploads are unavailable in this Preview.' });
+  next();
+}
+
 export function uploadBuffer(buffer, options = {}) {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(options, (error, result) => error ? reject(error) : resolve(result));
@@ -21,6 +29,7 @@ export function parseResume(buffer) {
   });
 }
 export function resumeUrl(user) {
+  if (previewStorageUnavailable()) return null;
   if (!user.resumeAsset?.publicId) {
     // Preserve legacy links, but reject active URL schemes even in old records.
     try { const url = new URL(user.resume); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null; }

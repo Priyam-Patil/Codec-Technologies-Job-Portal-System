@@ -329,14 +329,14 @@ test('CORS preflight allows the configured origin and withholds access from an u
 });
 
 test('recruiter password recovery prevents enumeration, hashes tokens, expires and consumes tokens once while revoking sessions',async()=>{
-  const { requestPasswordReset, resetPassword } = await import('../../controllers/passwordRecovery.js');
   const previous={origin:process.env.RECRUITER_RESET_ORIGIN,key:process.env.RESEND_API_KEY,from:process.env.EMAIL_FROM,fetch:globalThis.fetch};
   process.env.RECRUITER_RESET_ORIGIN='https://staging.example.test';process.env.RESEND_API_KEY='test-only';process.env.EMAIL_FROM='no-reply@example.test';
   const deliveries=[];globalThis.fetch=async(url,options)=>{if(url==='https://api.resend.com/emails'){deliveries.push(JSON.parse(options.body));return {ok:true};}return previous.fetch(url,options);};
     const token=randomBytes(32).toString('hex');
   try {
     const company=await Company.create({name:'Recovery test',email:'recovery@example.test',image:'https://example.test/a.png',password:await bcrypt.hash('original-password',4)});
-    const invoke=async(fn,body)=>{let status=200,content;await fn({body}, {status(code){status=code;return this;},json(value){content=value;return this;}});return {status,content};};
+    const requestPasswordReset='request',resetPassword='confirm';
+    const invoke=async(action,body)=>{const {status,body:content}=await request(`/api/company/password-reset/${action}`,{method:'POST',body});return {status,content};};
     const known=await invoke(requestPasswordReset,{email:company.email});
     const unknown=await invoke(requestPasswordReset,{email:'absent@example.test'});
     assert.equal(known.status,202);assert.deepEqual(known.content,unknown.content);assert.equal(deliveries.length,1);
@@ -359,4 +359,17 @@ test('recruiter password recovery prevents enumeration, hashes tokens, expires a
     assert.deepEqual(results.map(item=>item.status).sort(),[200,400]);
     assert.equal((await invoke(resetPassword,{token:parallel,password:'short'})).status,400);
   } finally {globalThis.fetch=previous.fetch;for(const [key,value] of Object.entries({RECRUITER_RESET_ORIGIN:previous.origin,RESEND_API_KEY:previous.key,EMAIL_FROM:previous.from})){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
+});
+
+test('Preview without storage rejects uploads before parsing or writing', async () => {
+  const old = process.env.VERCEL_ENV;
+  process.env.VERCEL_ENV = 'preview';
+  try {
+    const registration = await request('/api/company/register', { method: 'POST', body: {} });
+    const resume = await request('/api/users/update-resume', { method: 'POST', candidate: 'candidate-a', body: {} });
+    for (const result of [registration, resume]) {
+      assert.equal(result.status, 503);
+      assert.equal(result.body.code, 'STORAGE_UNAVAILABLE');
+    }
+  } finally { if (old === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = old; }
 });

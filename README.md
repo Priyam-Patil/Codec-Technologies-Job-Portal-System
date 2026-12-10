@@ -42,11 +42,15 @@ Production API: `https://codec-technologies-job-portal-system.onrender.com`. The
 
 Fresh automated checks for the saved integration candidate: frontend unit tests 9/9; backend unit tests 17/17; backend integration tests 34/34 (including recruiter password recovery); backend syntax check 82 files; frontend lint and production build passed. Sample catalog and isolated seed tests passed (25 fictional jobs, dry-run, collision protection and idempotency). These results are local, not hosted acceptance.
 
-The public Playwright catalog run and authenticated Clerk browser run are incomplete. The previous public run could not start its server because the isolated demo session was unavailable. Clerk testing-token setup also failed. Cloudinary resume/logo delivery and Resend email delivery were not verified with isolated provider resources. The production release remains on the existing Render backend; this branch's admin moderation and password recovery are not deployed.
+The isolated public Playwright catalogue passed on desktop, tablet and mobile with 25 records from local MongoDB. Fresh authenticated browser acceptance, Cloudinary resume/logo delivery, and Resend email delivery remain unverified. Production uses the existing Render API. The publication branch’s admin moderation and password recovery await staging acceptance.
 
 The current source registers 38 explicit API routes (19 GET, 9 POST, 9 PUT, 1 DELETE). See [the endpoint audit](docs/COMPLETE_API_ENDPOINT_AUDIT_2026-12-10.md) for local evidence and provider/hosted limits.
 
 ## Internship compliance
+
+See the [final release readiness report](docs/FINAL_RELEASE_READINESS_2026-12-10.md) for the current Preview blocker, fresh local evidence and deployment sequence. For a restricted Vercel Preview, configure a separate MongoDB URI and Clerk application. `ALLOWED_ORIGINS` and `RECRUITER_RESET_ORIGIN` use the assigned frontend origin, and `VITE_BACKEND_URL` uses the verified backend origin. Live storage, mail and webhook checks depend on separate provider configuration.
+
+The publication Preview checks its MongoDB database name, account and restricted role before serving application requests. Preview runtime logs emit sanitized `[insiderjobs-db]` categories for connection failures.
 
 | Requirement | Source status | Verification status |
 |---|---|---|

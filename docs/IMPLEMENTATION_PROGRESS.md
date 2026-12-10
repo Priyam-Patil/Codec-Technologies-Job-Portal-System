@@ -102,3 +102,15 @@ Raw results remain ignored under this worktree's `.qa`: `polish-browser-stable-f
 - Latest actual production browser check: **PASS**, 14 Render-backed jobs and health 200/MongoDB connected; zero application writes; 4.27 seconds total in that check. A preceding direct API request timed out, so no claim of eliminated Render/MongoDB startup latency is made.
 - Existing production remains source `4ff50856a2834b6871d2b9929fb40c825fb88e4d`; dedicated backend remains CANCELED/unconfigured and production admin statistics still returns 404. No push, production merge, hosted config change or deployment occurred.
 - **Next action requires user approval:** publish the reviewed integration branch explicitly to the internship repository and prepare Preview-only staging configuration/build behavior on the existing internship projects. Owner must privately verify restricted staging grants, credential rotation and separate auth/storage settings before hosted write tests. Production promotion and new public preview domains require later explicit approvals.
+
+## 10 December 2026 — staging acceptance checkpoint
+
+- Remote publication and production SHAs reverified. Retrieved the Ready backend and Canceled frontend Preview records plus branch-scoped Vercel variable names. Exact MongoDB failure and staging isolation are unresolved. Preview is protected and no hosted settings, deployments or data were changed.
+- Local no-storage Preview guard verified over HTTP, alongside both recovery routes and the other API suites. Refreshed 38-row endpoint report and readiness instructions.
+- The separate public runner seeded disposable MongoDB and reached all 25 rows via HTTP. Clerk script loading blocked the fresh UI assertions. The existing audit manifest was left untouched.
+- Follow docs/FINAL_RELEASE_READINESS_2026-12-10.md to resume. Local changes are pending publication review.
+
+### Preview diagnostic follow-up
+
+- Added three passing targeted tests for pre-connection staging checks, authenticated database grants, and sanitized driver categorization. The earlier Preview still returns a generic database failure. Deploy the updated publication SHA to the dedicated backend Preview to obtain the new log classification.
+- The Clerk development script returned JavaScript over HTTPS on a direct workstation check. Tests still need a real browser session for sign-in, rather than extrapolating from the script response.

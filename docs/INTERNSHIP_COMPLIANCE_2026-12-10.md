@@ -13,3 +13,5 @@
 Fresh recorded checks: frontend 9 unit tests; backend 17 unit tests; backend integration 34 tests; backend syntax 82 files; frontend lint/build passed. The 25-record catalog and seed behavior were tested in isolated local database tests. Browser verification of those records is incomplete. npm audit was blocked by registry connectivity in the latest attempt. These are local results, not hosted acceptance.
 
 Production continues to serve the existing Render-backed application and database. This integration branch has not been deployed. The original internship requirement attachment was unavailable; this matrix follows the supplied task list.
+
+Fresh supplement: local suites exercised all six mandatory areas through code, build and relevant isolated API checks. Desktop, tablet and mobile browser runs passed for the public 25-job catalogue and details. Hosted candidate, recruiter and administrator workflows remain blocked. See [release readiness](FINAL_RELEASE_READINESS_2026-12-10.md) for the verified Preview states.

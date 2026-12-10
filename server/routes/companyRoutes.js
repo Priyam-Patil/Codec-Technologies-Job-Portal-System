@@ -15,11 +15,12 @@ import upload from "../middleware/multer.js";
 import { protectCompany } from "../middleware/authMiddleware.js";
 import { rateLimit } from '../middleware/security.js';
 import { requestPasswordReset, resetPassword } from '../controllers/passwordRecovery.js';
+import { requirePreviewStorage } from '../utils/resume.js';
 
 const router = express.Router();
 
 // Register a company
-router.post("/register", rateLimit({ limit: 10, windowMs: 15 * 60000 }), upload.single("image"), registerCompany);
+router.post("/register", requirePreviewStorage, rateLimit({ limit: 10, windowMs: 15 * 60000 }), upload.single("image"), registerCompany);
 
 // Company login
 router.post("/login", rateLimit({ limit: 15, windowMs: 15 * 60000 }), loginCompany);

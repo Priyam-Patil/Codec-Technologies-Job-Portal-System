@@ -19,10 +19,12 @@ import JobApplication from '../models/JobApplication.js';
 import { publishSamples } from './seed-sample-jobs.js';
 
 const auditMode = process.argv.includes('--audit');
-const manifest = auditMode ? 'audit-session.json' : 'demo-session.json';
-const assetManifest = auditMode ? 'audit-assets.json' : 'demo-assets.json';
-const apiPort = auditMode ? 5102 : 5101;
-const uiPort = auditMode ? 5176 : 5173;
+const publicMode = process.argv.includes('--public');
+const publicRun = publicMode ? randomUUID() : '';
+const manifest = publicMode ? `public-${publicRun}.json` : auditMode ? 'audit-session.json' : 'demo-session.json';
+const assetManifest = publicMode ? `public-assets-${publicRun}.json` : auditMode ? 'audit-assets.json' : 'demo-assets.json';
+const apiPort = publicMode ? Number(process.env.INSIDERJOBS_PUBLIC_API_PORT || 5104) : auditMode ? 5102 : 5101;
+const uiPort = publicMode ? Number(process.env.INSIDERJOBS_PUBLIC_UI_PORT || 5178) : auditMode ? 5176 : 5173;
 const root = fileURLToPath(new URL('../../', import.meta.url));
 dotenv.config({ path: path.join(root, 'server/.env.test.local'), quiet: true });
 // Isolated worktrees can inherit existing development credentials in-process;
@@ -79,8 +81,8 @@ try {
   if (!uri.startsWith('mongodb://127.0.0.1:')) throw new Error('Local database required');
   await mongoose.connect(uri);
   await Promise.all([Company.init(), User.init(), Job.init(), JobApplication.init()]);
-  connectCloudinary();
-  for (const viewport of ['desktop', 'tablet', 'mobile']) {
+  if (!publicMode) connectCloudinary();
+  for (const viewport of publicMode ? [] : ['desktop', 'tablet', 'mobile']) {
     const email = `jobs-${run.slice(0, 8)}-${viewport}+clerk_test@example.com`;
     const password = randomBytes(24).toString('base64url') + '!Aa7';
     const user = await clerk.users.createUser({ emailAddress: [email], password, firstName: 'Demo', lastName: viewport });
@@ -94,7 +96,7 @@ try {
     { name: 'Other Demo Company', email: 'other@example.test', image, password: await bcrypt.hash(recruiterPassword, 10) },
   ]);
   const fields = { category: 'Programming', level: 'Intermediate level', date: Date.now(), companyId: owner._id };
-  const jobs = await Job.create([
+  const jobs = publicMode ? [] : await Job.create([
     { ...fields, title: 'Full Stack Developer', description: '<p>Build products with React, JavaScript, Node.js, Express and MongoDB.</p>', location: 'Bangalore', salary: 1200000, jobType: 'Full-time', workMode: 'Hybrid' },
     { ...fields, title: 'Python Engineer', description: '<p>Build APIs using Python, Django and PostgreSQL.</p>', location: 'Remote', level: 'Senior level', salary: 1800000, jobType: 'Contract', workMode: 'Remote' },
   ]);
@@ -102,7 +104,13 @@ try {
   // through the same connected MongoDB instance used by the API.
   const samples = await publishSamples(mongoose.connection, { apply: true });
   console.log(`Isolated demo database: ${samples.existing} clearly labelled sample jobs published.`);
-  const app = createApp({ runtimeMode: auditMode ? 'local-audit' : 'local-demo' }); // Real Clerk middleware.
+  const app = createApp({ runtimeMode: publicMode ? 'local-public' : auditMode ? 'local-audit' : 'local-demo',
+    // Public QA accepts anonymous reads only and never substitutes a signed-in identity.
+    ...(publicMode ? { identityMiddleware(req, res, next) {
+      if (req.method !== 'GET' || !/^\/api\/jobs(?:\/[a-f0-9]{24})?$/i.test(req.path)) return res.sendStatus(403);
+      next();
+    } } : {}),
+  });
   app.locals.resumeFolder = folder;
   app.locals.logoFolder = folder;
   app.locals.recordAsset = async asset => {
@@ -115,13 +123,13 @@ try {
   const require = createRequire(path.join(root, 'client/package.json'));
   const { createServer } = await import(pathToFileURL(require.resolve('vite')).href);
   vite = await createServer({ root: path.join(root, 'client'),
-    define: { 'import.meta.env.VITE_BACKEND_URL': JSON.stringify(`http://127.0.0.1:${apiPort}`) },
+    define: { 'import.meta.env.VITE_BACKEND_URL': JSON.stringify(`http://127.0.0.1:${apiPort}`), 'import.meta.env.VITE_CLERK_PUBLISHABLE_KEY': JSON.stringify(frontend.VITE_CLERK_PUBLISHABLE_KEY) },
     server: { host: '127.0.0.1', port: uiPort, strictPort: true, open: false },
   });
   await vite.listen();
   await fs.writeFile(path.join(root, '.qa/' + manifest), JSON.stringify({ run, mongoUri: uri, users, recruiter: { email: owner.email, password: recruiterPassword }, otherRecruiter: { email: other.email, password: recruiterPassword }, jobs: jobs.map(job => ({ id: job.id, title: job.title })), folder }));
   console.log(`Demo ready: frontend http://127.0.0.1:${uiPort} | backend http://127.0.0.1:${apiPort}`);
-  console.log(`Real Clerk test authentication and Cloudinary; isolated local MongoDB; email disabled. Account details stay in ignored .qa/${manifest}.`);
+  console.log(publicMode ? 'Public QA uses isolated local MongoDB and creates no provider resources.' : `Real Clerk test authentication and Cloudinary; isolated local MongoDB; email disabled. Account details stay in ignored .qa/${manifest}.`);
 } catch (error) {
   console.error('Demo startup failed:', error.errors?.[0]?.code || error.code || 'Check service configuration and availability');
   await stop(); process.exitCode = 1;
